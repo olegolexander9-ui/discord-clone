@@ -1,0 +1,27 @@
+version: '3.8'
+services:
+  server:
+    build: ./server
+    env_file: ./server/.env
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./server/data:/app/data
+    depends_on:
+      - coturn
+
+  client:
+    build: ./client
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=https://discloud.app
+    depends_on:
+      - server
+
+  coturn:
+    image: instrumentisto/coturn
+    ports:
+      - "3478:3478"
+      - "3478:3478/udp"
+    command: [ "--lt-cred-mech", "--user=appuser:4Qv@uL9p#X2d", "--realm=discloud.app", "--external-ip=92.143.78.210" ]
